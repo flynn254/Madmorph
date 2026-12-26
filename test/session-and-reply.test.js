@@ -15,6 +15,9 @@ const { createMessageDeduper } = require('../lib/messageDeduper');
 const tagAllCommand = require('../commands/tagall');
 const { findCategory, renderCategory } = require('../commands/menu');
 const { removeLinkSender } = require('../lib/antilink');
+const { topMembers } = require('../commands/topmembers');
+const media = require('../lib/media');
+const { systemCommand } = require('../commands/system');
 const {
     getDisabledCommands,
     getMessageCommandName,
@@ -171,4 +174,123 @@ test('keeps link-removal notice concise and sends its sticker before removing th
 
     assert.equal(await removeLinkSender(sock, 'group@g.us', sender, message, 'sending links'), true);
     assert.deepEqual(events, ['delete', 'notice', 'sticker', 'remove']);
+});
+
+test('waits for the topmembers response to be sent', async () => {
+    let responseSent = false;
+    const sock = {
+        sendMessage: async () => {
+            await new Promise(resolve => setTimeout(resolve, 5));
+            responseSent = true;
+        }
+    };
+
+    await topMembers(sock, 'private@s.whatsapp.net', false);
+    assert.equal(responseSent, true);
+});
+
+test('converts audio to video with the packaged poster image', async t => {
+    const baileysPath = require.resolve('@whiskeysockets/baileys');
+    const baileysModule = require.cache[baileysPath];
+    const originalBaileysExports = baileysModule.exports;
+    const originalToAudio = media.toAudio;
+    const originalImageAudioToVideo = media.imageAudioToVideo;
+    const originalFormatVideo = media.formatVideo;
+    let posterBuffer;
+    let audioBuffer;
+    const sent = [];
+    t.after(() => {
+        baileysModule.exports = originalBaileysExports;
+        media.toAudio = originalToAudio;
+        media.imageAudioToVideo = originalImageAudioToVideo;
+        media.formatVideo = originalFormatVideo;
+    });
+
+    baileysModule.exports = {
+        ...originalBaileysExports,
+        downloadContentFromMessage: async function* (_audioMessage, type) {
+        assert.equal(type, 'audio');
+        yield Buffer.from('audio bytes');
+        }
+    };
+    media.toAudio = async buffer => {
+        assert.equal(buffer.toString(), 'audio bytes');
+        return Buffer.from('mp3 bytes');
+    };
+    media.imageAudioToVideo = async (image, audio) => {
+        posterBuffer = image;
+        audioBuffer = audio;
+        return Buffer.from('mp4 bytes');
+    };
+    media.formatVideo = async () => {
+        throw new Error('audio should use a poster instead of video re-encoding');
+    };
+
+    const message = {
+        key: { remoteJid: 'chat@s.whatsapp.net', id: 'audio' },
+        message: { audioMessage: {} }
+    };
+    const handled = await systemCommand(
+        { sendMessage: async (...args) => sent.push(args) },
+        message.key.remoteJid,
+        'sender@s.whatsapp.net',
+        message,
+        '.tovid',
+        '.tovid',
+        {}
+    );
+
+    assert.equal(handled, true);
+    assert.ok(posterBuffer.length > 0);
+    assert.equal(audioBuffer.toString(), 'mp3 bytes');
+    assert.equal(sent[0][1].video.toString(), 'mp4 bytes');
+});
+
+test('sends animated sticker conversions as MP4 video, not GIF bytes', async t => {
+    const baileysModule = require.cache[require.resolve('@whiskeysockets/baileys')];
+    const originalBaileysExports = baileysModule.exports;
+    const originalStickerToImage = media.stickerToImage;
+    const originalFormatVideo = media.formatVideo;
+    const sent = [];
+    t.after(() => {
+        baileysModule.exports = originalBaileysExports;
+        media.stickerToImage = originalStickerToImage;
+        media.formatVideo = originalFormatVideo;
+    });
+
+    baileysModule.exports = {
+        ...originalBaileysExports,
+        downloadContentFromMessage: async function* (_stickerMessage, type) {
+            assert.equal(type, 'sticker');
+            yield Buffer.from('webp bytes');
+        }
+    };
+    media.stickerToImage = async buffer => {
+        assert.equal(buffer.toString(), 'webp bytes');
+        return Buffer.from('GIF89a');
+    };
+    media.formatVideo = async (gif, width) => {
+        assert.equal(gif.toString(), 'GIF89a');
+        assert.equal(width, 480);
+        return Buffer.from('mp4 bytes');
+    };
+
+    const message = {
+        key: { remoteJid: 'chat@s.whatsapp.net', id: 'sticker' },
+        message: { stickerMessage: {} }
+    };
+    await systemCommand(
+        { sendMessage: async (...args) => sent.push(args) },
+        message.key.remoteJid,
+        'sender@s.whatsapp.net',
+        message,
+        '.toimg',
+        '.toimg',
+        {}
+    );
+
+    assert.equal(sent[0][1].video.toString(), 'mp4 bytes');
+    assert.equal(sent[0][1].mimetype, 'video/mp4');
+    assert.equal(sent[0][1].gifPlayback, true);
+    assert.equal(sent[0][1].image, undefined);
 });

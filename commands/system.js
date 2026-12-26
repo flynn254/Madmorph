@@ -194,7 +194,7 @@ async function mediaCommand(sock, chatId, senderId, message, cmd) {
             const out = await media.stickerToImage(buf);
             const animated = out.slice(0, 4).toString() === 'GIF8';
             await sock.sendMessage(chatId, animated
-                ? { video: out, gifPlayback: true, mimetype: 'video/mp4', caption: `🖼️ ${BRAND.name}`, ...channelInfo }
+                ? { video: await media.formatVideo(out, 480), gifPlayback: true, mimetype: 'video/mp4', caption: `🖼️ ${BRAND.name}`, ...channelInfo }
                 : { image: out, caption: `🖼️ ${BRAND.name}`, ...channelInfo }, { quoted: message });
             return true;
         }
@@ -218,10 +218,20 @@ async function mediaCommand(sock, chatId, senderId, message, cmd) {
         }
 
         if (cmd === 'tovid') {
-            const a = src('audioMessage') || src('videoMessage');
-            if (!a) return reply(sock, chatId, message, '🎬 Reply to an audio / video with .tovid'), true;
-            const buf = await downloadMedia(a, src('audioMessage') ? 'audio' : 'video');
-            const mp4 = await media.formatVideo(buf, 480).catch(() => media.toAudio(buf).then(m => media.imageAudioToVideo(Buffer.from([]), m)).catch(() => null));
+            const audio = src('audioMessage');
+            const video = src('videoMessage');
+            if (!audio && !video) return reply(sock, chatId, message, '🎬 Reply to an audio or video with .tovid'), true;
+
+            let mp4;
+            if (audio) {
+                const buffer = await downloadMedia(audio, 'audio');
+                const mp3 = await media.toAudio(buffer);
+                const poster = fs.readFileSync(path.join(__dirname, '../assets/bot_image.jpg'));
+                mp4 = await media.imageAudioToVideo(poster, mp3);
+            } else {
+                const buffer = await downloadMedia(video, 'video');
+                mp4 = await media.formatVideo(buffer, 480);
+            }
             if (!mp4) throw new Error('conversion failed');
             await sock.sendMessage(chatId, { video: mp4, mimetype: 'video/mp4', caption: `🎬 ${BRAND.name}`, ...channelInfo }, { quoted: message });
             return true;

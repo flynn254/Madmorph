@@ -69,6 +69,7 @@ const quoteCommand = require('./commands/quote');
 const factCommand = require('./commands/fact');
 const weatherCommand = require('./commands/weather');
 const newsCommand = require('./commands/news');
+const gifCommand = require('./commands/gif');
 const kickCommand = require('./commands/kick');
 const simageCommand = require('./commands/simage');
 const attpCommand = require('./commands/attp');
@@ -684,6 +685,9 @@ async function handleMessages(sock, messageUpdate, printLog) {
             case userMessage === '.news':
                 await newsCommand(sock, chatId);
                 break;
+            case userMessage === '.gif' || userMessage.startsWith('.gif '):
+                await gifCommand(sock, chatId, userMessage.slice(4).trim());
+                break;
             case userMessage.startsWith('.ttt') || userMessage.startsWith('.tictactoe'):
                 const tttText = userMessage.split(' ').slice(1).join(' ');
                 await tictactoeCommand(sock, chatId, senderId, tttText);
@@ -697,7 +701,7 @@ async function handleMessages(sock, messageUpdate, printLog) {
                 }
                 break;
             case userMessage === '.topmembers':
-                topMembers(sock, chatId, isGroup);
+                await topMembers(sock, chatId, isGroup);
                 break;
             case userMessage.startsWith('.hangman'):
                 startHangman(sock, chatId);

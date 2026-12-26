@@ -38,7 +38,7 @@ const CATEGORIES = [
         'emojimix', 'emix', 'removebg', 'remini', 'blur', 'upscale', 'meme', 'setcmd', 'stickercmds', 'delcmd', 'clearcmds', 'stickercmd'
     ] },
     { key: 'download', aliases: ['download', 'dl', 'downloader'], emoji: '📥', title: 'DOWNLOAD', cmds: [
-        'play', 'song', 'music', 'mp3', 'video', 'ytmp3', 'ytmp4', 'spotify', 'instagram', 'insta', 'facebook', 'fb', 'tiktok', 'twitter', 'x', 'xdl', 'twdl', 'igs', 'music', 'mp3'
+        'play', 'song', 'music', 'mp3', 'video', 'ytmp3', 'ytmp4', 'spotify', 'instagram', 'insta', 'facebook', 'fb', 'tiktok', 'twitter', 'x', 'xdl', 'twdl', 'igs', 'gif', 'music', 'mp3'
     ] },
     { key: 'ai', aliases: ['ai', 'gpt', 'chat', 'smart'], emoji: '🤖', title: 'AI', cmds: [
         'ai', 'gpt', 'gemini', 'imagine', 'flux', 'sora', 'dalle'
