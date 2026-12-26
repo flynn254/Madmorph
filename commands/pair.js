@@ -1,5 +1,4 @@
 const axios = require('axios');
-const { sleep } = require('../lib/myfunc');
 
 async function pairCommand(sock, chatId, message, q) {
     try {
@@ -11,7 +10,7 @@ async function pairCommand(sock, chatId, message, q) {
 
         const numbers = q.split(',')
             .map((v) => v.replace(/[^0-9]/g, ''))
-            .filter((v) => v.length > 5 && v.length < 20);
+            .filter((v) => v.length >= 8 && v.length <= 15);
 
         if (numbers.length === 0) {
             return await sock.sendMessage(chatId, {
@@ -20,42 +19,24 @@ async function pairCommand(sock, chatId, message, q) {
         }
 
         for (const number of numbers) {
-            const whatsappID = number + '@s.whatsapp.net';
-            const result = await sock.onWhatsApp(whatsappID);
-
-            if (!result[0]?.exists) {
-                return await sock.sendMessage(chatId, {
-                    text: `That number is not registered on WhatsApp❗️`
-                });
-            }
-
             await sock.sendMessage(chatId, {
-                text: "Wait a moment for the code"
+                text: "Generating a pairing code for this bot..."
             });
 
             try {
-                const settings = require('../settings');
-                const response = await axios.get(`${String(settings.pairApiUrl || '').replace(/\/$/, '')}/code?number=${number}`);
-                
+                const port = Number(process.env.PORT || process.env.SERVER_PORT) || 20367;
+                const response = await axios.post(`http://127.0.0.1:${port}/api/pair`, { number }, { timeout: 90_000 });
                 if (response.data && response.data.code) {
-                    const code = response.data.code;
-                    if (code === "Service Unavailable") {
-                        throw new Error('Service Unavailable');
-                    }
-                    
-                    await sleep(5000);
                     await sock.sendMessage(chatId, {
-                        text: `Your pairing code: ${code}`
+                        text: `Your pairing code for device ${response.data.deviceNumber}: ${response.data.code}`
                     });
                 } else {
-                    throw new Error('Invalid response from server');
+                    throw new Error('Pairing service did not return a code.');
                 }
             } catch (apiError) {
-                console.error('API Error:', apiError);
-                const errorMessage = apiError.message === 'Service Unavailable' 
-                    ? "Service is currently unavailable. Please try again later."
-                    : "Failed to generate pairing code. Please try again later.";
-                
+                console.error('[pair command]', apiError.message);
+                const errorMessage = apiError.response?.data?.error
+                    || 'Failed to generate a pairing code. Please try again later.';
                 await sock.sendMessage(chatId, {
                     text: errorMessage
                 });

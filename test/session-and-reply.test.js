@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const axios = require('axios');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -17,6 +18,7 @@ const { findCategory, renderCategory } = require('../commands/menu');
 const { removeLinkSender } = require('../lib/antilink');
 const { topMembers } = require('../commands/topmembers');
 const media = require('../lib/media');
+const { routeFeature } = require('../lib/router');
 const { systemCommand } = require('../commands/system');
 const {
     getDisabledCommands,
@@ -87,6 +89,36 @@ test('limits repeated pairing attempts per number without blocking after the win
     assert.equal(allowAttempt('2547', 30), false);
     assert.equal(allowAttempt('2548', 30), true);
     assert.equal(allowAttempt('2547', 1010), true);
+});
+
+test('requests pairing codes from this bot and displays its device slot', async t => {
+    const originalPost = axios.post;
+    const originalPort = process.env.PORT;
+    const sent = [];
+    t.after(() => {
+        axios.post = originalPost;
+        if (originalPort === undefined) delete process.env.PORT;
+        else process.env.PORT = originalPort;
+    });
+
+    process.env.PORT = '43123';
+    axios.post = async (url, body) => {
+        assert.equal(url, 'http://127.0.0.1:43123/api/pair');
+        assert.deepEqual(body, { number: '254712345678' });
+        return { data: { code: 'ABCD-EFGH', deviceNumber: 2 } };
+    };
+
+    const handled = await routeFeature({
+        sock: { sendMessage: async (...args) => sent.push(args) },
+        chatId: 'chat@s.whatsapp.net',
+        message: {},
+        rawText: '.pair 254 712 345 678',
+        userMessage: '.pair 254 712 345 678'
+    });
+
+    assert.equal(handled, true);
+    assert.match(sent[0][1].text, /Generating a pairing code/);
+    assert.equal(sent[1][1].text, 'Your pairing code for device 2: ABCD-EFGH');
 });
 
 test('stores command access independently for each linked device session', t => {

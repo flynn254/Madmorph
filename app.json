@@ -1,6 +1,6 @@
 {
-  "name": "ZeroCodeBreaker-MD",
-  "description": "0% Code Breaker v5.1 — multi-number pairing bot with refreshed neon UI",
+  "name": "Madmorph",
+  "description": "Madmorph WhatsApp bot with multi-device pairing",
   "keywords": [
     "whatsapp",
     "bot",
@@ -15,7 +15,7 @@
       "url": "heroku/nodejs"
     }
   ],
-  "repository": "https://github.com/dark-saints/0-code-breaker",
-  "logo": "https://raw.githubusercontent.com/dark-saints/0-code-breaker/main/assets/bot_logo.png",
-  "website": "https://github.com/dark-saints/0-code-breaker"
+  "repository": "https://github.com/flynn254/Madmorph",
+  "logo": "https://raw.githubusercontent.com/flynn254/Madmorph/main/assets/bot_logo.png",
+  "website": "https://github.com/flynn254/Madmorph"
 }

@@ -40,7 +40,6 @@ const settings = {
   mediaApiKey: process.env.MEDIA_API_KEY || 'knight',
   princeApiUrl: process.env.PRINCE_API_URL || 'https://api.princetechn.com',
   princeApiKey: process.env.PRINCE_API_KEY || 'prince',
-  pairApiUrl: process.env.PAIR_API_URL || 'https://knight-bot-paircode.onrender.com',
 };
 
 module.exports = settings;
