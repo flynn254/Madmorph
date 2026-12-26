@@ -12,6 +12,9 @@ const {
     createPairingRateLimiter
 } = require('../lib/pairingSessions');
 const { createMessageDeduper } = require('../lib/messageDeduper');
+const tagAllCommand = require('../commands/tagall');
+const { findCategory, renderCategory } = require('../commands/menu');
+const { removeLinkSender } = require('../lib/antilink');
 const {
     getDisabledCommands,
     getMessageCommandName,
@@ -112,4 +115,60 @@ test('stores command access independently for each linked device session', t => 
 test('recognizes per-session settings commands with configured prefixes', () => {
     const message = { message: { conversation: '!sessioncmd device-2 disable kick' } };
     assert.equal(getMessageCommandName(message, '!'), 'sessioncmd');
+});
+
+test('renders menu categories in the requested compact command-tree style', () => {
+    const adminMenu = renderCategory(findCategory('admin'));
+
+    assert.match(adminMenu, /╭━━⟦  `ADMIN-CMDS` ⟧/);
+    assert.match(adminMenu, /> ├⊷ ban/);
+    assert.match(adminMenu, /> ╰⊷ groupstatus/);
+});
+
+test('allows an admin to use tagall when the bot is not an admin', async () => {
+    const sent = [];
+    const sock = {
+        user: { id: 'bot@s.whatsapp.net' },
+        groupMetadata: async () => ({
+            participants: [
+                { id: 'admin@s.whatsapp.net', admin: 'admin' },
+                { id: 'bot@s.whatsapp.net' }
+            ]
+        }),
+        sendMessage: async (...args) => sent.push(args)
+    };
+
+    await tagAllCommand(sock, 'group@g.us', 'admin@s.whatsapp.net', { key: { id: 'command' } });
+
+    assert.equal(sent.length, 1);
+    assert.deepEqual(sent[0][1].mentions, ['admin@s.whatsapp.net', 'bot@s.whatsapp.net']);
+    assert.match(sent[0][1].text, /@admin/);
+    assert.doesNotMatch(sent[0][1].text, /make the bot an admin/i);
+});
+
+test('keeps link-removal notice concise and sends its sticker before removing the member', async () => {
+    const events = [];
+    const sender = 'member@s.whatsapp.net';
+    const message = { key: { remoteJid: 'group@g.us', id: 'link' } };
+    const sock = {
+        sendMessage: async (chatId, payload) => {
+            if (payload.delete) {
+                events.push('delete');
+            } else if (payload.text) {
+                events.push('notice');
+                assert.equal(payload.text, '@member is being removed for sending links.');
+                assert.deepEqual(payload.mentions, [sender]);
+                assert.equal(payload.contextInfo, undefined);
+            } else if (payload.sticker) {
+                events.push('sticker');
+            }
+        },
+        groupParticipantsUpdate: async () => {
+            events.push('remove');
+            return [{ jid: sender, status: '200' }];
+        }
+    };
+
+    assert.equal(await removeLinkSender(sock, 'group@g.us', sender, message, 'sending links'), true);
+    assert.deepEqual(events, ['delete', 'notice', 'sticker', 'remove']);
 });

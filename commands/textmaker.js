@@ -1,16 +1,7 @@
 const axios = require('axios');
 const mumaker = require('mumaker');
 
-// Base channel info template
-const channelInfo = {
-    forwardingScore: 1,
-    isForwarded: true,
-    forwardedNewsletterMessageInfo: {
-        newsletterJid: '120363433928485564@newsletter',
-        newsletterName: '𝟎% CᎾᎠᎬ BᏒᎬᎪᏦᎬᏒ',
-        serverMessageId: -1
-    }
-};
+const channelInfo = {};
 
 // Reusable message templates
 const messageTemplates = {

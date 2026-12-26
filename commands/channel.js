@@ -7,7 +7,7 @@ const { channelInfo, BRAND } = require('../lib/ui');
 async function channelCommand(sock, chatId, message) {
     const link = settings.channelLink
         ? `\n🔗 Follow: ${settings.channelLink}`
-        : `\n🆔 Newsletter JID: ${BRAND.newsletterJid}\nSet CHANNEL_LINK in .env to show a public invite URL.`;
+        : '\nSet CHANNEL_LINK in .env to configure the public invite URL.';
     const text = `📢 Official WhatsApp Channel · ${BRAND.name}${link}\nStay in the know, wherever you go.`;
 
     await sock.sendMessage(chatId, { text, ...channelInfo }, { quoted: message });

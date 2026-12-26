@@ -8,7 +8,7 @@ const { channelInfo } = require('../lib/ui');
 function channelDetails() {
   const where = BRAND.channelLink
     ? `📢 *WhatsApp Channel:* ${BRAND.channelLink}`
-    : `📢 *WhatsApp Channel newsletter JID:*\n${BRAND.newsletterJid}\n_(Set CHANNEL_LINK in .env to show a public invite URL.)_`;
+    : '📢 *WhatsApp Channel:* Set CHANNEL_LINK in .env to configure the public invite URL.';
   return where;
 }
 

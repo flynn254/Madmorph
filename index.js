@@ -443,16 +443,7 @@ async function startBot(sessionDir = './session', isPairingSession = false) {
                 // Only try to send error message if we have a valid chatId
                 if (mek.key && mek.key.remoteJid) {
                     await breaker.sendMessage(mek.key.remoteJid, {
-                        text: '❌ An error occurred while processing your message.',
-                        contextInfo: {
-                            forwardingScore: 1,
-                            isForwarded: true,
-                            forwardedNewsletterMessageInfo: {
-                                newsletterJid: '120363433928485564@newsletter',
-                                newsletterName: '𝟎% CᎾᎠᎬ BᏒᎬᎪᏦᎬᏒ',
-                                serverMessageId: -1
-                            }
-                        }
+                        text: '❌ An error occurred while processing your message.'
                     }).catch(console.error);
                 }
             }
@@ -530,15 +521,6 @@ async function startBot(sessionDir = './session', isPairingSession = false) {
 ⚡ Engine   : *Baileys v7*
 
 > Type *.menu* to explore all commands.${link}`,
-                    contextInfo: {
-                        forwardingScore: 1,
-                        isForwarded: true,
-                        forwardedNewsletterMessageInfo: {
-                            newsletterJid: settings.newsletterJid,
-                            newsletterName: settings.newsletterName,
-                            serverMessageId: -1
-                        }
-                    }
                 });
             } catch (error) {
                 console.error('Error sending connection message:', error.message)
@@ -563,7 +545,6 @@ async function startBot(sessionDir = './session', isPairingSession = false) {
             console.log(chalk.white(`  › Mode         : ${chalk.bold(require('./lib/ui').botMode())}`))
             console.log(chalk.white(`  › Version      : ${chalk.bold('v' + settings.version)}`))
             console.log(chalk.white(`  › Node.js      : ${chalk.bold(process.version)}   › RAM: ${chalk.bold(totalRam + ' GB')}`))
-            console.log(chalk.white(`  › Newsletter   : ${chalk.bold(settings.newsletterJid)}`))
             console.log(chalk.white(`  › Engine       : Baileys v7 (based on Knightbot-MD)`))
             console.log(chalk.gray('  ──────────────────────────────────────────────────────────\n'))
         }

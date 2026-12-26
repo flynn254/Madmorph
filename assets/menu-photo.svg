@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#080b14"/>
+      <stop offset="0.55" stop-color="#17101d"/>
+      <stop offset="1" stop-color="#080b14"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff244d"/>
+      <stop offset="0.52" stop-color="#ff6a3d"/>
+      <stop offset="1" stop-color="#ffd166"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#ff244d" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#ff244d" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="38" height="38" patternUnits="userSpaceOnUse">
+      <path d="M38 0H0V38" fill="none" stroke="#fff" stroke-opacity=".055" stroke-width="1"/>
+    </pattern>
+    <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="630" fill="url(#background)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <ellipse cx="600" cy="298" rx="480" ry="260" fill="url(#glow)"/>
+  <path d="M0 500H310l30-30h180M1200 145H925l-30 30H735" fill="none" stroke="url(#accent)" stroke-opacity=".5" stroke-width="2"/>
+  <path d="M80 90h160m-160 12h90M960 530h160m-90 12h90" fill="none" stroke="#ff5264" stroke-opacity=".72" stroke-width="3"/>
+  <path d="M600 90 835 222v186L600 545 365 408V222z" fill="#12131c" stroke="url(#accent)" stroke-width="3"/>
+  <path d="M600 116 812 237v155L600 516 388 392V237z" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="2"/>
+  <path d="M600 153 774 253v124L600 477 426 377V253z" fill="#090c14" stroke="#ff4357" stroke-opacity=".75" stroke-width="2"/>
+  <path d="M600 153 774 253v124L600 477 426 377V253z" fill="none" stroke="#ff244d" stroke-width="8" opacity=".18" filter="url(#softGlow)"/>
+  <text x="600" y="286" text-anchor="middle" fill="#fff" font-family="Arial, sans-serif" font-size="54" font-weight="800" letter-spacing="2">𝟎% CᎾᎠᎬ</text>
+  <text x="600" y="351" text-anchor="middle" fill="url(#accent)" font-family="Arial, sans-serif" font-size="48" font-weight="800" letter-spacing="1">BᏒᎬᎪᏦᎬᏒ</text>
+  <text x="600" y="407" text-anchor="middle" fill="#b9c1d0" font-family="Arial, sans-serif" font-size="17" font-weight="600" letter-spacing="8">BOT COMMAND MENU</text>
+  <path d="M488 438h224" stroke="url(#accent)" stroke-width="3" stroke-linecap="round"/>
+  <text x="600" y="587" text-anchor="middle" fill="#9ea7b8" font-family="Arial, sans-serif" font-size="13" letter-spacing="4">SYSTEM ONLINE · 0% CODE BREAKER</text>
+</svg>
